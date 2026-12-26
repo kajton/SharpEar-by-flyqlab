@@ -1,41 +1,80 @@
 # Sharp Ear
 
-**Intonation practice. In the browser.**
+SharpEar helps you practise pitch, turn a performance into notation, or line up a video with a score.
 
-[Open Sharp Ear](https://kajton.github.io/SharpEar-by-flyqlab/)
+[Open Sharp Ear](https://kajton.github.io/SharpEar-by-flyqlab/) · To run locally, serve the repo root over HTTP. Microphone access needs browser permission.
 
-## Operation
+## How it works
 
-1. Select a tolerance: Easy (±25 cents), Standard (±15 cents), or Pro (±8 cents).
-2. Record a note, or upload a WAV file.
-3. Read the in-tune score and pitch deviation chart.
+### Pitch / intonation checker
 
-Microphone access requires a secure connection and browser permission.
+1. Record with your microphone or upload a WAV.
+2. The app resamples the audio and uses YIN to estimate pitch.
+3. It smooths nearby readings, filters quiet/noisy frames and sudden pitch jumps, then compares steady notes with the selected tolerance.
+4. Easy accepts ±25 cents, Standard ±15 cents, and Pro ±8 cents. Short pitch wiggles are smoothed; vibrato is not separately detected.
 
-## Audio-to-Notation
+### Audio-to-Notation
 
-Open **Zapis Nutowy** to record a performance with a tempo, meter, quantization grid, and optional metronome. Sharp Ear adds a one-bar count-in, segments detected pitches, quantizes notes and rests, and renders the result on a treble staff. Hover over or focus a note to inspect its pitch and median intonation deviation.
+1. Set the tempo, meter, note grid and metronome, then record through the microphone.
+2. Pitch changes and loudness attacks split the recording into notes; very short segments are ignored.
+3. The app scores each note from the median tuning offset after its initial attack, then snaps notes and rests to the selected rhythm grid.
+4. VexFlow draws colored notes on a staff, arranged into complete bars.
 
-The notation view uses the existing YIN pitch detector and tolerance thresholds. VexFlow 4.2.2 is loaded from jsDelivr for score rendering.
+### Video + score
 
-## Wideo + Nuty
+1. Load a video and a score image or PDF.
+2. Crop score snippets and add them to a ribbon.
+3. Set sync points to match the score ribbon to the video timeline.
+4. Preview the combined layout on a canvas and export it as WebM.
 
-Open **Wideo + Nuty** to load a local video and a score image or PDF, crop score systems into a horizontal ribbon, add measure markers, and tap along with the video to synchronize them. The composition preview can be exported locally as a WebM recording with the original video audio.
+## Architecture
 
-PDF rendering uses PDF.js 3.11.174 from cdnjs. Export uses the browser's Web Audio API and MediaRecorder; recording happens in real time.
+| File | What it does |
+| --- | --- |
+| `index.html` | App shell, mode panels and library links |
+| `styles.css` | Shared layout and visual styling |
+| `app.js` | Microphone/WAV pitch checking and tolerance levels |
+| `notation.js` | Recording, note segmentation and VexFlow display |
+| `video-score.js` | Score cropping, video sync and WebM export |
+| `comparator.py` | Python YIN and audio comparison logic |
+| `app.py` | Separate Streamlit interface for audio comparison |
+| `audio_waveform.py` | Standalone waveform analysis and plotting |
+| `sw.js` | Offline caching for the browser app |
+| `manifest.json` | Progressive web app name and launch settings |
+| `.github/workflows/pages.yml` | GitHub Actions workflow for Pages publishing |
 
-## System notes
+```mermaid
+flowchart LR
+    Mic[Microphone or WAV] --> Pitch[Browser pitch analysis]
+    Pitch --> Tuner[Tuner and intonation view]
+    Pitch --> Notes[Note segmentation and rhythm grid]
+    Notes --> Staff[VexFlow staff]
+    Video[Video file] --> Sync[Score and video sync]
+    Score[Score image or PDF] --> Sync
+    Sync --> Canvas[Canvas preview]
+    Canvas --> Export[WebM export]
+    Audio[Audio comparison input] --> Python[Python YIN and comparison]
+    Python --> Streamlit[Streamlit results]
+```
 
-- Runs as a static web app. No account or server-side audio processing is required.
-- The app shell is cached for offline use after the first successful load.
-- Audio input: microphone recording or WAV upload.
-- Pitch analysis requires a browser with Web Audio API support.
+## Screenshots
 
-## Deployment
+### Pitch / intonation checker
 
-GitHub Actions builds and deploys the app to GitHub Pages when changes are pushed to `main`.
-Pull requests run the build checks without deploying.
+![Tuner view](screenshots/tuner.png)
 
-## Local operation
+The tuner view with the three selectable intonation tolerances.
 
-Serve the repository root over HTTP, then open the local address in a browser. Use `localhost` for microphone access.
+### Audio-to-Notation
+
+![Audio-to-Notation view](screenshots/audio-to-notation.png)
+
+Recording controls and the notation workspace.
+
+### Video + score
+
+![Video + score view](screenshots/video-score.png)
+
+The video-and-score editor.
+
+GitHub Actions publishes the app to GitHub Pages from `main`.
