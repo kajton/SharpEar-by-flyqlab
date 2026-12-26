@@ -17,6 +17,12 @@
         <span class="offline-state"><i></i> OFFLINE READY</span>
       </header>
 
+      <nav class="mode-tabs" lang="pl" aria-label="Tryb aplikacji">
+        <button class="mode-tab selected" type="button" data-panel="tunerPanel" aria-pressed="true">Tuner / Intonacja</button>
+        <button class="mode-tab" type="button" data-panel="notationPanel" aria-pressed="false">Zapis Nutowy</button>
+      </nav>
+
+      <div id="tunerPanel">
       <section class="hero" aria-labelledby="title">
         <p class="eyebrow">A listening practice tool</p>
         <h1 id="title">FIND<br />YOUR <span>NOTE.</span></h1>
@@ -44,6 +50,58 @@
         </div>
         <p class="chart-note">Deviation from the nearest equal-tempered note · hover for details</p>
       </section>
+      </div>
+
+      <section id="notationPanel" class="notation-panel" lang="pl" hidden aria-labelledby="notationTitle">
+        <header class="notation-heading">
+          <p class="eyebrow">AUDIO-TO-NOTATION</p>
+          <h2 id="notationTitle">Zapisz <span>dźwięk.</span></h2>
+          <p class="notation-intro">Nagraj wykonanie, aby zobaczyć nuty i ocenę intonacji.</p>
+        </header>
+        <div class="notation-controls">
+          <label class="notation-field">BPM
+            <input id="notationBpm" type="number" min="40" max="200" step="1" value="100" />
+          </label>
+          <label class="notation-field">Metrum
+            <select id="notationMeter">
+              <option value="4/4">4/4</option>
+              <option value="3/4">3/4</option>
+              <option value="2/4">2/4</option>
+            </select>
+          </label>
+          <label class="notation-field">Siatka
+            <select id="notationGrid">
+              <option value="4">Ćwierćnuta</option>
+              <option value="2">Ósemka</option>
+              <option value="1" selected>Szesnastka</option>
+            </select>
+          </label>
+          <label class="notation-field">Metronom
+            <select id="notationMetronome">
+              <option value="sound">Dźwięk</option>
+              <option value="visual">Tylko wizualny</option>
+              <option value="off">Wyłączony</option>
+            </select>
+          </label>
+        </div>
+        <div class="notation-actions">
+          <button class="record-button" id="notationRecord" type="button">
+            <span class="record-dot" aria-hidden="true"></span>
+            <span id="notationRecordLabel">START NAGRYWANIA</span>
+          </button>
+          <button class="upload-button" id="notationClear" type="button">WYCZYŚĆ</button>
+          <span class="count-in" id="notationCountIn" role="status" aria-live="polite"></span>
+        </div>
+        <p class="status notation-status" id="notationStatus" role="status" aria-live="polite">Wybierz tempo i rozpocznij nagrywanie.</p>
+        <div class="notation-legend" aria-label="Legenda oceny intonacji">
+          <span><i class="quality-pro"></i> Pro ±8¢</span>
+          <span><i class="quality-standard"></i> Standard ±15¢</span>
+          <span><i class="quality-easy"></i> Easy ±25¢</span>
+          <span><i class="quality-out"></i> Poza zakresem</span>
+        </div>
+        <div id="notationScore" class="notation-score" aria-label="Zapis nutowy"></div>
+        <div id="notationTooltip" class="tooltip notation-tooltip" role="tooltip" hidden></div>
+      </section>
     </main>
 
     <nav class="difficulty-bar" aria-label="Intonation tolerance">
@@ -54,6 +112,8 @@
         <button type="button" class="difficulty" data-tolerance="8" role="radio" aria-checked="false">Pro <span>±8c</span></button>
       </div>
     </nav>
+    <script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.2/build/cjs/vexflow.js" defer></script>
     <script src="./app.js" defer></script>
+    <script src="./notation.js" defer></script>
   </body>
 </html>

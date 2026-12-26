@@ -12,6 +12,12 @@
 
 Microphone access requires a secure connection and browser permission.
 
+## Audio-to-Notation
+
+Open **Zapis Nutowy** to record a performance with a tempo, meter, quantization grid, and optional metronome. Sharp Ear adds a one-bar count-in, segments detected pitches, quantizes notes and rests, and renders the result on a treble staff. Hover over or focus a note to inspect its pitch and median intonation deviation.
+
+The notation view uses the existing YIN pitch detector and tolerance thresholds. VexFlow 4.2.2 is loaded from jsDelivr for score rendering.
+
 ## System notes
 
 - Runs as a static web app. No account or server-side audio processing is required.

@@ -269,6 +269,41 @@
     return sampleRate / refined;
   }
 
+  // Keep the existing YIN implementation shared without changing offline analysis.
+  window.SharpEarPitch = Object.freeze({
+    levels: Object.freeze([
+      Object.freeze({ name: 'Pro', cents: 8, color: '#a7e6a1' }),
+      Object.freeze({ name: 'Standard', cents: 15, color: '#c9df9a' }),
+      Object.freeze({ name: 'Easy', cents: 25, color: '#e4c77e' }),
+    ]),
+    outsideColor: '#fa776c',
+    detectFrame(input, sourceRate) {
+      const signal = resample(input, sourceRate, SAMPLE_RATE);
+      if (signal.length < FRAME_LENGTH) return null;
+      const offset = Math.floor((signal.length - FRAME_LENGTH) / 2);
+      let peak = 0;
+      let energy = 0;
+      for (let i = 0; i < FRAME_LENGTH; i++) {
+        const sample = signal[offset + i];
+        peak = Math.max(peak, Math.abs(sample));
+        energy += sample * sample;
+      }
+      const rms = Math.sqrt(energy / FRAME_LENGTH);
+      if (rms < 0.012 || peak === 0) return { midi: null, rms };
+      const frame = new Float32Array(FRAME_LENGTH);
+      for (let i = 0; i < FRAME_LENGTH; i++) frame[i] = signal[offset + i] / peak;
+      let normalizedEnergy = 0;
+      for (let i = 0; i < FRAME_LENGTH; i++) normalizedEnergy += frame[i] * frame[i];
+      const normalizedRms = Math.sqrt(normalizedEnergy / FRAME_LENGTH);
+      if (normalizedRms <= RMS_GATE) return { midi: null, rms };
+      const minTau = Math.max(2, Math.floor(SAMPLE_RATE / MAX_HZ));
+      const maxTau = Math.min(Math.floor(SAMPLE_RATE / MIN_HZ), Math.floor(FRAME_LENGTH / 2));
+      const hz = yin(frame, SAMPLE_RATE, minTau, maxTau);
+      if (!Number.isFinite(hz) || hz < MIN_HZ || hz > MAX_HZ) return { midi: null, rms };
+      return { midi: 69 + 12 * Math.log2(hz / 440), rms };
+    },
+  });
+
   function medianFilter(values, kernelSize) {
     const radius = Math.floor(kernelSize / 2);
     return values.map((_, index) => {
