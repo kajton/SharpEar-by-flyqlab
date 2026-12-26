@@ -20,6 +20,7 @@
       <nav class="mode-tabs" lang="pl" aria-label="Tryb aplikacji">
         <button class="mode-tab selected" type="button" data-panel="tunerPanel" aria-pressed="true">Tuner / Intonacja</button>
         <button class="mode-tab" type="button" data-panel="notationPanel" aria-pressed="false">Zapis Nutowy</button>
+        <button class="mode-tab" type="button" data-panel="videoScorePanel" aria-pressed="false">Wideo + Nuty</button>
       </nav>
 
       <div id="tunerPanel">
@@ -102,6 +103,88 @@
         <div id="notationScore" class="notation-score" aria-label="Zapis nutowy"></div>
         <div id="notationTooltip" class="tooltip notation-tooltip" role="tooltip" hidden></div>
       </section>
+
+      <section id="videoScorePanel" class="video-score-panel" lang="pl" hidden aria-labelledby="videoScoreTitle">
+        <header class="video-score-heading">
+          <p class="eyebrow">SCORE VIDEO OVERLAY EDITOR</p>
+          <h2 id="videoScoreTitle">Wideo <span>+ nuty.</span></h2>
+          <p class="video-score-intro">Lokalnie połącz nagranie z partyturą i wyeksportuj zsynchronizowany film.</p>
+        </header>
+
+        <section class="video-step" aria-labelledby="videoStep1">
+          <div class="video-step-heading"><span>01</span><h3 id="videoStep1">Materiały i format</h3></div>
+          <div class="video-input-grid">
+            <label class="video-file-field">Nagranie wideo
+              <input id="scoreVideoInput" type="file" accept="video/*" />
+            </label>
+            <label class="video-file-field">Partytura PDF lub zdjęcie
+              <input id="scoreImageInput" type="file" accept="application/pdf,image/*" />
+            </label>
+          </div>
+          <a class="imslp-link" href="https://imslp.org/wiki/Special:Search?search=sheet+music" target="_blank" rel="noopener noreferrer">Szukaj nut na IMSLP ↗</a>
+          <div class="video-format-row">
+            <span>Format wyjściowy</span>
+            <div class="video-format-options" role="group" aria-label="Format wyjściowy">
+              <button type="button" class="video-format selected" data-format="portrait" aria-pressed="true">9:16 · Pionowe</button>
+              <button type="button" class="video-format" data-format="landscape" aria-pressed="false">16:9 · Poziome</button>
+            </div>
+          </div>
+          <div id="scoreVideoSourceWrap" class="video-source-wrap" hidden>
+            <video id="scoreVideoSource" controls playsinline preload="metadata"></video>
+          </div>
+          <p class="video-score-status" id="videoScoreStatus" role="status" aria-live="polite">Wgraj wideo oraz partyturę, aby rozpocząć.</p>
+        </section>
+
+        <section class="video-step" aria-labelledby="videoStep2">
+          <div class="video-step-heading"><span>02</span><h3 id="videoStep2">Wytnij linijki pięciolinii</h3></div>
+          <div class="pdf-page-controls" id="pdfPageControls" hidden>
+            <button class="upload-button" id="pdfPrevious" type="button" disabled>← Poprzednia</button>
+            <span id="pdfPageLabel">Strona 1 / 1</span>
+            <button class="upload-button" id="pdfNext" type="button" disabled>Następna →</button>
+          </div>
+          <div id="scoreSourceCanvasWrap" class="score-source-canvas-wrap">
+            <canvas id="scoreSourceCanvas" aria-label="Podgląd partytury; przeciągnij, aby zaznaczyć linijkę"></canvas>
+            <p id="scoreSourcePlaceholder" class="score-placeholder">Podgląd partytury pojawi się po wgraniu pliku.</p>
+          </div>
+          <div class="video-editor-actions">
+            <button class="upload-button" id="scoreUndoCrop" type="button" disabled>Cofnij ostatnie</button>
+            <button class="upload-button" id="scoreClearCrops" type="button" disabled>Wyczyść zaznaczenia</button>
+            <button class="record-button" id="scoreBuildRibbon" type="button" disabled>ZBUDUJ TAŚMĘ NUTOWĄ</button>
+          </div>
+          <p class="video-hint">Zaznaczaj kolejne systemy w kolejności gry. Każdy prostokąt powinien obejmować całą pięciolinię.</p>
+        </section>
+
+        <section class="video-step" aria-labelledby="videoStep3">
+          <div class="video-step-heading"><span>03</span><h3 id="videoStep3">Znaczniki i Tap-to-Sync</h3></div>
+          <div id="scoreRibbonScroller" class="score-ribbon-scroller" tabindex="0" aria-label="Taśma nutowa — kliknij, aby dodać znacznik taktu lub frazy">
+            <canvas id="scoreRibbonCanvas"></canvas>
+            <p id="scoreRibbonPlaceholder" class="score-placeholder">Najpierw zbuduj taśmę z zaznaczonych linijek.</p>
+          </div>
+          <div class="video-editor-actions">
+            <button class="upload-button" id="scoreUndoMarker" type="button" disabled>Cofnij znacznik</button>
+            <button class="upload-button" id="scoreResetSync" type="button" disabled>Resetuj synchronizację</button>
+            <span class="sync-progress" id="scoreSyncProgress">Znaczniki: 0</span>
+          </div>
+          <div class="video-editor-actions sync-actions">
+            <button class="record-button" id="scoreStartSync" type="button" disabled>NAGRAJ SYNCHRONIZACJĘ</button>
+            <button class="record-button tap-button" id="scoreTap" type="button" disabled>TAP / NASTĘPNY PUNKT</button>
+          </div>
+          <p class="video-hint">Podczas odtwarzania naciśnij Spację lub TAP w chwili wejścia w kolejny znacznik.</p>
+        </section>
+
+        <section class="video-step" aria-labelledby="videoStep4">
+          <div class="video-step-heading"><span>04</span><h3 id="videoStep4">Podgląd i eksport</h3></div>
+          <div class="video-preview-wrap">
+            <canvas id="scoreCompositionCanvas" aria-label="Podgląd kompozycji wideo z przesuwającą się partyturą"></canvas>
+          </div>
+          <div class="video-editor-actions export-actions">
+            <button class="record-button" id="scoreExport" type="button" disabled>EKSPORTUJ WIDEO (.WEBM)</button>
+            <span id="scoreExportProgressLabel" class="export-progress-label">Gotowy do podglądu</span>
+          </div>
+          <progress id="scoreExportProgress" max="1" value="0" hidden aria-label="Postęp eksportu"></progress>
+          <p class="video-hint">Eksport odbywa się w czasie rzeczywistym i zapisuje lokalny plik WebM.</p>
+        </section>
+      </section>
     </main>
 
     <nav class="difficulty-bar" aria-label="Intonation tolerance">
@@ -112,8 +195,10 @@
         <button type="button" class="difficulty" data-tolerance="8" role="radio" aria-checked="false">Pro <span>±8c</span></button>
       </div>
     </nav>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.2/build/cjs/vexflow.js" defer></script>
     <script src="./app.js" defer></script>
     <script src="./notation.js" defer></script>
+    <script src="./video-score.js" defer></script>
   </body>
 </html>

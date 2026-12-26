@@ -18,6 +18,12 @@ Open **Zapis Nutowy** to record a performance with a tempo, meter, quantization 
 
 The notation view uses the existing YIN pitch detector and tolerance thresholds. VexFlow 4.2.2 is loaded from jsDelivr for score rendering.
 
+## Wideo + Nuty
+
+Open **Wideo + Nuty** to load a local video and a score image or PDF, crop score systems into a horizontal ribbon, add measure markers, and tap along with the video to synchronize them. The composition preview can be exported locally as a WebM recording with the original video audio.
+
+PDF rendering uses PDF.js 3.11.174 from cdnjs. Export uses the browser's Web Audio API and MediaRecorder; recording happens in real time.
+
 ## System notes
 
 - Runs as a static web app. No account or server-side audio processing is required.

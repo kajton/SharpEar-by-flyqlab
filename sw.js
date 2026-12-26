@@ -1,10 +1,11 @@
-const CACHE_NAME = 'sharp-ear-pwa-v2';
+const CACHE_NAME = 'sharp-ear-pwa-v3';
 const APP_FILES = [
   './',
   './index.html',
   './styles.css',
   './app.js',
   './notation.js',
+  './video-score.js',
   './manifest.json',
   './icon.svg'
 ];
